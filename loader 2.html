@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C</title>
+</head>
+<body>
+  <script>
+    // The app itself (css, html, js) lives in the Supabase table public.app_files.
+    // Edit the rows there and this page picks up the change on the next load.
+    (async () => {
+      const SUPABASE_URL = "https://zhsrvxcguveyrckbixys.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpoc3J2eGNndXZleXJja2JpeHlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2MTM5NDIsImV4cCI6MjEwODE4OTk0Mn0.olPJrX6d9CK0OuFPGxytR-BAHeN2vs2EqFIUP6-kGxg";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/app_files?select=name,content`, {
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+        });
+        if (!res.ok) throw new Error("app_files " + res.status);
+        const files = Object.fromEntries((await res.json()).map((f) => [f.name, f.content]));
+        if (!files["app.css"] || !files["app.html"] || !files["app.js"]) throw new Error("missing file");
+
+        const style = document.createElement("style");
+        style.textContent = files["app.css"];
+        document.head.appendChild(style);
+
+        document.body.insertAdjacentHTML("afterbegin", files["app.html"]);
+
+        const script = document.createElement("script");
+        script.textContent = files["app.js"];
+        document.body.appendChild(script);
+      } catch (err) {
+        document.body.textContent = "Couldn’t load. Refresh to try again.";
+      }
+    })();
+  </script>
+</body>
+</html>
